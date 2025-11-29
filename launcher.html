@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flappy Ultimate Launcher</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0f0f1a;
+            color: white;
+            font-family: 'Roboto', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0f0f1a 100%);
+        }
+
+        /* Animated Background Particles */
+        .background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(0, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float 10s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) translateX(20px); opacity: 0; }
+        }
+
+        .container {
+            text-align: center;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 3rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+            width: 500px;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            margin: 0 0 1rem 0;
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(0, 198, 255, 0.5);
+            letter-spacing: 2px;
+        }
+
+        p.subtitle {
+            font-size: 1.2rem;
+            color: #aaa;
+            margin-bottom: 3rem;
+            letter-spacing: 1px;
+        }
+
+        .play-btn {
+            background: linear-gradient(45deg, #ff0055, #ff00aa);
+            border: none;
+            padding: 1.5rem 4rem;
+            font-size: 2rem;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 30px rgba(255, 0, 85, 0.4);
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 50px rgba(255, 0, 85, 0.6);
+        }
+
+        .play-btn:active {
+            transform: scale(0.95);
+        }
+
+        .play-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(rgba(255,255,255,0.2), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .status {
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: #00ff88;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background-color: #00ff88;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #00ff88;
+        }
+
+        .footer {
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background" id="bg"></div>
+
+    <div class="container">
+        <h1>FLAPPY<br>ULTIMATE</h1>
+        <p class="subtitle">FIGHT. SURVIVE. CONQUER.</p>
+        
+        <button class="play-btn" onclick="launchGame()">PLAY</button>
+        
+        <div class="status" id="statusText">
+            <div class="status-dot"></div>
+            READY TO LAUNCH
+        </div>
+
+        <div class="footer">
+            v2.0.0 | Powered by Python 3.13
+        </div>
+    </div>
+
+    <script>
+        // Generate particles
+        const bg = document.getElementById('bg');
+        for(let i=0; i<50; i++) {
+            let p = document.createElement('div');
+            p.className = 'particle';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.animationDuration = (Math.random() * 5 + 5) + 's';
+            p.style.animationDelay = (Math.random() * 5) + 's';
+            bg.appendChild(p);
+        }
+
+        function launchGame() {
+            const btn = document.querySelector('.play-btn');
+            const status = document.getElementById('statusText');
+            
+            btn.style.filter = "grayscale(100%)";
+            btn.innerText = "LAUNCHING...";
+            status.innerHTML = "<div class='status-dot' style='background:yellow; box-shadow:0 0 10px yellow'></div> LAUNCHING GAME...";
+
+            fetch('/launch', { method: 'POST' })
+                .then(response => response.text())
+                .then(data => {
+                    console.log(data);
+                    setTimeout(() => {
+                        btn.style.filter = "none";
+                        btn.innerText = "PLAYING";
+                        status.innerHTML = "<div class='status-dot' style='background:#00c6ff; box-shadow:0 0 10px #00c6ff'></div> GAME RUNNING";
+                        
+                        // Reset after a few seconds
+                        setTimeout(() => {
+                            btn.innerText = "PLAY";
+                            status.innerHTML = "<div class='status-dot'></div> READY TO LAUNCH";
+                        }, 5000);
+                    }, 1000);
+                })
+                .catch(err => {
+                    console.error(err);
+                    btn.innerText = "ERROR";
+                    status.innerHTML = "<div class='status-dot' style='background:red; box-shadow:0 0 10px red'></div> FAILED TO LAUNCH";
+                });
+        }
+    </script>
+</body>
+</html>
